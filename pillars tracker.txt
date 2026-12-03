@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Transformation Tracker</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair for elegant executive aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            brand: {
+              parchment: '#FAF8F5',
+              surface: '#FFFFFF',
+              card: '#F6F3EE',
+              border: '#E8E3DC',
+              charcoal: '#1A1817',
+              muted: '#6E6B66',
+              amber: '#C59A4E',
+              amberDark: '#99732B',
+              olive: '#36453B',
+              clay: '#8C5E58',
+              emeraldSoft: '#E6EFE9',
+              emeraldDark: '#2D5A3F'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth transitions and scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F3EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D7D0C5;
+      border-radius: 9999px;
+    }
+    .custom-checkbox:checked {
+      background-color: #C59A4E;
+      border-color: #C59A4E;
+    }
+  </style>
+</head>
+<body class="bg-brand-parchment text-brand-charcoal min-h-screen font-sans antialiased selection:bg-brand-amber selection:text-white pb-20">
+
+  <!-- Notification Banner / Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-brand-charcoal text-brand-parchment px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-brand-amber/30 text-sm">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Updated successfully</span>
+  </div>
+
+  <!-- Top Navigation & Profile Header -->
+  <header class="border-b border-brand-border bg-white/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-charcoal text-brand-amber flex items-center justify-center font-serif text-lg font-bold shadow-sm">
+          M
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-brand-charcoal flex items-center gap-2">
+            Master Character Tracker
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-amber/15 text-brand-amberDark font-semibold">1-Year Horizon</span>
+          </h1>
+          <p class="text-xs text-brand-muted">Prophetic Firasah &bull; Mahathir Stillness &bull; High-Leverage Mind</p>
+        </div>
+      </div>
+
+      <!-- Date Switcher & Streak Counter -->
+      <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex items-center gap-2 bg-brand-card px-3 py-1.5 rounded-xl border border-brand-border">
+          <button id="prevDayBtn" class="text-brand-muted hover:text-brand-charcoal p-1 rounded-lg transition" title="Previous day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <input type="date" id="datePicker" class="bg-transparent text-xs font-semibold text-brand-charcoal focus:outline-none cursor-pointer">
+          <button id="nextDayBtn" class="text-brand-muted hover:text-brand-charcoal p-1 rounded-lg transition" title="Next day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-brand-border shadow-xs">
+          <span class="text-brand-amber text-base">🔥</span>
+          <div class="text-left">
+            <span class="text-[10px] text-brand-muted block uppercase tracking-wider font-semibold leading-none">Streak</span>
+            <span id="streakCount" class="text-sm font-bold text-brand-charcoal leading-none">0 Days</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- Quote & Master Progress Banner -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Quote Card -->
+      <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-brand-border shadow-xs flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-brand-amber/5 blur-2xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between text-xs text-brand-muted mb-2">
+            <span class="font-semibold tracking-wider uppercase text-[10px] text-brand-amberDark">Daily Guiding Doctrine</span>
+            <button id="cycleQuoteBtn" class="hover:text-brand-charcoal flex items-center gap-1 transition text-[11px]">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              Next Quote
+            </button>
+          </div>
+          <p id="quoteText" class="text-sm sm:text-base font-serif italic text-brand-charcoal leading-relaxed">
+            "The most beloved of deeds to Allah are those that are most consistent, even if they are small."
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs">
+          <span id="quoteAuthor" class="font-medium text-brand-muted">Prophet Muhammad ﷺ</span>
+          <span class="text-[11px] text-brand-amber font-medium">Character Architecture</span>
+        </div>
+      </div>
+
+      <!-- Daily Score Card -->
+      <div class="bg-brand-charcoal text-brand-parchment rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="text-[10px] tracking-wider uppercase text-brand-amber font-semibold">Daily Execution</span>
+            <h3 class="text-xl font-bold mt-0.5">Master Score</h3>
+          </div>
+          <span id="scoreBadge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-brand-amber/20 text-brand-amber border border-brand-amber/30">
+            0%
+          </span>
+        </div>
+
+        <div class="my-4">
+          <div class="flex justify-between text-xs mb-1.5 font-medium text-zinc-300">
+            <span id="completedHabitsRatio">0 of 10 Micro-Habits</span>
+            <span id="scorePercentText">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden p-0.5">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full transition-all duration-500 w-0"></div>
+          </div>
+        </div>
+
+        <p id="evaluationMessage" class="text-xs text-zinc-400">
+          Begin with the spiritual anchors and 24-hr buffer.
+        </p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs for Views -->
+    <div class="flex items-center gap-2 border-b border-brand-border pb-1 overflow-x-auto">
+      <button class="nav-tab active-tab px-4 py-2 text-sm font-semibold border-b-2 border-brand-amber text-brand-charcoal whitespace-nowrap" data-tab="checklistView">
+        5 Pillars Checklist
+      </button>
+      <button class="nav-tab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-brand-muted hover:text-brand-charcoal whitespace-nowrap" data-tab="ideaBankView">
+        Pillar 4: Idea & Hook Bank
+      </button>
+      <button class="nav-tab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-brand-muted hover:text-brand-charcoal whitespace-nowrap" data-tab="debriefView">
+        Evening Debrief & Audit
+      </button>
+      <button class="nav-tab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-brand-muted hover:text-brand-charcoal whitespace-nowrap" data-tab="heatmapView">
+        Consistency Heatmap
+      </button>
+    </div>
+
+    <!-- TAB 1: 5 Pillars Checklist View -->
+    <section id="checklistView" class="tab-content space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-brand-charcoal tracking-tight">The 5 Core Character Pillars</h2>
+        <div class="flex items-center gap-2">
+          <button id="expandAllBtn" class="text-xs font-medium text-brand-muted hover:text-brand-charcoal px-2.5 py-1 rounded-lg border border-brand-border bg-white">Expand All Rationale</button>
+          <button id="resetTodayBtn" class="text-xs font-medium text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 bg-white">Clear Day</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="pillarsContainer">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+    </section>
+
+    <!-- TAB 2: Idea & Hook Bank (Pillar 4) -->
+    <section id="ideaBankView" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-brand-border shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-brand-charcoal">Daily 3-Idea Bank & Leverage Pipeline</h2>
+            <p class="text-xs text-brand-muted mt-1">Capture insights, hooks, and frameworks daily. Batch on weekends to build low-friction recurring assets.</p>
+          </div>
+          <span class="text-xs bg-brand-card px-3 py-1.5 rounded-lg border border-brand-border font-medium text-brand-charcoal">
+            Total Logged: <strong id="totalIdeasCount" class="text-brand-amberDark font-bold">0</strong>
+          </span>
+        </div>
+
+        <!-- Idea Input Form -->
+        <div class="space-y-3 bg-brand-card p-4 rounded-xl border border-brand-border mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="ideaInputTitle" placeholder="Hook / Concept title (e.g. The 24-hr Buffer Protocol)" class="sm:col-span-3 px-3.5 py-2 text-sm rounded-lg border border-brand-border focus:outline-none focus:ring-1 focus:ring-brand-amber bg-white text-brand-charcoal">
+            <select id="ideaCategory" class="px-3 py-2 text-sm rounded-lg border border-brand-border focus:outline-none bg-white text-brand-charcoal">
+              <option value="Short-form Hook">Short-form Hook</option>
+              <option value="Digital Template">Digital Template</option>
+              <option value="Leadership Model">Leadership Model</option>
+              <option value="Workflow System">Workflow System</option>
+            </select>
+          </div>
+          <textarea id="ideaInputNotes" rows="2" placeholder="Brief outline, core takeaway, or one-sentence script..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-brand-border focus:outline-none focus:ring-1 focus:ring-brand-amber bg-white text-brand-charcoal"></textarea>
+          <div class="flex justify-end">
+            <button id="addIdeaBtn" class="px-4 py-2 bg-brand-charcoal hover:bg-black text-brand-parchment text-xs font-semibold rounded-lg flex items-center gap-2 transition">
+              <svg class="w-4 h-4 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Save to Bank
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter and Saved List -->
+        <div>
+          <h3 class="text-xs uppercase tracking-wider font-bold text-brand-muted mb-3">Stored Assets & Observations</h3>
+          <div id="ideasListContainer" class="space-y-3">
+            <!-- Dynamic entries -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Evening Debrief & Boundary Audit -->
+    <section id="debriefView" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-brand-border shadow-xs max-w-3xl mx-auto">
+        <div class="border-b border-brand-border pb-4 mb-5">
+          <span class="text-[10px] uppercase font-bold tracking-wider text-brand-amberDark">Nightly Muhasabah (Self-Audit)</span>
+          <h2 class="text-xl font-serif font-bold text-brand-charcoal mt-0.5">Evening Debrief & Boundary Inspection</h2>
+          <p class="text-xs text-brand-muted mt-1">Mahathir clarity and Prophetic introspection. Take 3 minutes before sleeping to record raw observations.</p>
+        </div>
+
+        <form id="debriefForm" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-brand-charcoal uppercase tracking-wider mb-1.5">
+              1. Where was my kindness tested today, and did I protect my boundaries?
+            </label>
+            <p class="text-[11px] text-brand-muted mb-2">Did you say 'Yes' out of guilt, or did you hold the 24-hr buffer with calm stillness?</p>
+            <textarea id="auditBoundaries" rows="3" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-brand-border bg-brand-card/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-amber" placeholder="e.g. A peer asked for last minute notes; I paused and said 'I'm off the clock until tomorrow 9am.' Stood firm without apologizing."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-brand-charcoal uppercase tracking-wider mb-1.5">
+              2. How did I embody the Prophetic calmness & Mahathir stillness?
+            </label>
+            <p class="text-[11px] text-brand-muted mb-2">Did I interrupt or react defensively? Or did I speak last and maintain vocal control?</p>
+            <textarea id="auditLeadership" rows="3" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-brand-border bg-brand-card/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-amber" placeholder="e.g. In the team discussion, I withheld my opinion until everyone gave theirs. Summarized their points in 30 seconds and provided the single next step."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-brand-charcoal uppercase tracking-wider mb-1.5">
+              3. Tomorrow's Single Tactical Non-Negotiable
+            </label>
+            <input type="text" id="auditPriority" class="w-full px-3.5 py-2 text-sm rounded-xl border border-brand-border bg-brand-card/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-amber" placeholder="e.g. Pray Tahajjud 15m before Subuh and batch 3 video hooks.">
+          </div>
+
+          <div class="pt-3 flex items-center justify-between">
+            <span id="debriefSaveStatus" class="text-xs text-brand-muted">Autosaved to today's ledger</span>
+            <button type="submit" class="px-5 py-2.5 bg-brand-charcoal hover:bg-black text-brand-parchment text-xs font-semibold rounded-xl transition">
+              Save Evening Audit
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: Consistency Heatmap View -->
+    <section id="heatmapView" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-brand-border shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-brand-charcoal">30-Day Execution Trajectory</h2>
+            <p class="text-xs text-brand-muted mt-1">Visualizing consistent adherence across all 5 pillars over the past 30 days.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-brand-muted">
+            <span>Less</span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-brand-card border border-brand-border inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-amber-100 inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-amber-300 inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-amber-500 inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-brand-charcoal inline-block"></span>
+            <span>Unshakable (100%)</span>
+          </div>
+        </div>
+
+        <!-- Heatmap Grid -->
+        <div id="heatmapGrid" class="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Pillar Performance Summary -->
+        <div class="mt-8 pt-6 border-t border-brand-border">
+          <h3 class="text-xs uppercase tracking-wider font-bold text-brand-charcoal mb-4">Cumulative Pillar Strength</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="pillarStatsSummary">
+            <!-- Dynamic stats -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal for Full Script & Operating Rationale -->
+  <div id="scriptModal" class="fixed inset-0 bg-brand-charcoal/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-brand-border shadow-2xl p-6 overflow-y-auto max-h-[85vh] relative animate-in fade-in zoom-in duration-200">
+      <button id="closeModalBtn" class="absolute top-4 right-4 text-brand-muted hover:text-brand-charcoal p-1.5 rounded-lg hover:bg-brand-card">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <span id="modalPillarTag" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-card text-brand-amberDark border border-brand-border">Pillar</span>
+      <h3 id="modalHabitTitle" class="text-lg font-serif font-bold text-brand-charcoal mt-2 mb-1">Habit Title</h3>
+      <p id="modalHabitSub" class="text-xs text-brand-muted mb-4">Operational Rule</p>
+
+      <div class="space-y-4 text-xs text-brand-charcoal">
+        <div class="bg-brand-card p-3.5 rounded-xl border border-brand-border">
+          <h4 class="font-bold uppercase tracking-wider text-[10px] text-brand-charcoal mb-1">The Prophetic & Executive Philosophy</h4>
+          <p id="modalPhilosophy" class="text-brand-muted leading-relaxed"></p>
+        </div>
+
+        <div class="bg-brand-amber/10 p-3.5 rounded-xl border border-brand-amber/20">
+          <h4 class="font-bold uppercase tracking-wider text-[10px] text-brand-amberDark mb-1">Exact Verbal Scripts & Cadence</h4>
+          <div id="modalScripts" class="space-y-2 italic font-mono text-xs text-brand-charcoal"></div>
+        </div>
+
+        <div>
+          <h4 class="font-bold uppercase tracking-wider text-[10px] text-brand-muted mb-1">Physical Stature / Execution Rule</h4>
+          <p id="modalExecution" class="leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-brand-border flex justify-end">
+        <button id="modalDoneBtn" class="px-4 py-2 bg-brand-charcoal text-brand-parchment text-xs font-semibold rounded-lg hover:bg-black transition">
+          Understood & Internalized
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * MASTER DATA DEFINITION
+     * 5 Pillars, exact micro-habits, and executive scripts
+     */
+    const PILLARS_CONFIG = [
+      {
+        id: "moral",
+        name: "1. Moral Grounding",
+        subtitle: "Discerning Kindness: Kind, Never Weak",
+        accent: "border-brand-amber/40",
+        icon: "⚖️",
+        habits: [
+          {
+            id: "m1",
+            title: "The 24-Hour Buffer",
+            desc: "Never accept significant requests or favors immediately; maintain total sovereignty over your schedule.",
+            philosophy: "Kindness is an intentional gift from a place of abundance, not a reactive submission caused by social discomfort. You do not owe anyone instant compliance.",
+            scripts: [
+              '"Let me check my calendar and priorities; I will get back to you by tomorrow."',
+              '"I am at capacity today, but I will give this an honest look after my core commitments."'
+            ],
+            execution: "Maintain a steady tone. Do not apologize, squirm, or offer 5 excuses. A brief silence after delivering this script demonstrates authority."
+          },
+          {
+            id: "m2",
+            title: "Prophetic Tabayyun (Verification First)",
+            desc: "Verify before acting on emotional appeals, accusations, or panic.",
+            philosophy: "O you who believe! If a troublemaker brings you news, verify it thoroughly (Surah Al-Hujurat: 6). Discernment (firasah) separates leaders from naive followers.",
+            scripts: [
+              '"What specific steps have you already taken to resolve this yourself?"',
+              '"Let us examine the facts first before we assign blame or react emotionally."'
+            ],
+            execution: "Listen attentively, take mental or physical notes, and resist the temptation to jump in and rescue people from consequences of their own laziness."
+          }
+        ]
+      },
+      {
+        id: "principles",
+        name: "2. Principles & Boundaries",
+        subtitle: "The Uncrossable Boundary: Stillness & Directness",
+        accent: "border-brand-clay/40",
+        icon: "🛡️",
+        habits: [
+          {
+            id: "p1",
+            title: "Neutral Tone & 2-Second Stillness",
+            desc: "When challenged, interrupted, or disrespected, slow your voice and pause before responding.",
+            philosophy: "Tun Mahathir's presence comes from cold stillness and razor precision. People test boundaries when they sense emotional volatility or a desire to be liked.",
+            scripts: [
+              '"(Pause 2 seconds with direct unblinking eye contact) Finish your thought, then I will answer."',
+              '"That assumption is incorrect. Here is the reality."'
+            ],
+            execution: "Lower your voice pitch slightly. Lower speed by 20%. Keep hands relaxed and flat. Unblinking composure completely disarms hostility."
+          },
+          {
+            id: "p2",
+            title: "Clean Rejection (Zero Apology)",
+            desc: "Decline without apologetic preambles ('I'm so sorry, but...').",
+            philosophy: "Apologizing when stating an honest boundary signals that you believe you are doing something wrong. Directness is respectful; over-explaining is weakness.",
+            scripts: [
+              '"That does not work for me."',
+              '"I will not be able to participate in this. Let us revisit next quarter."'
+            ],
+            execution: "State the sentence, then stop talking. If they pressure you, repeat the exact same sentence verbatim with unchanged tone."
+          }
+        ]
+      },
+      {
+        id: "spiritual",
+        name: "3. Islamic Spirituality",
+        subtitle: "The Inner Citadel: High-Yield Connection",
+        accent: "border-brand-olive/40",
+        icon: "🌙",
+        habits: [
+          {
+            id: "s1",
+            title: "Tahajjud (2 Rakaat) & Witr Before Dawn",
+            desc: "Awaken 15 minutes before Subuh for solitary prayer and silent du'a.",
+            philosophy: "The night prayer is the fortress of spiritual leaders. What is built in total darkness cannot be shaken by the chaos of daylight.",
+            scripts: [
+              '"Rabbi inni lima anzalta ilayya min khayrin faqir."',
+              'Silent dua asking for discernment, wisdom, and unbending character.'
+            ],
+            execution: "No phone checks beforehand. Wash face with cool water, stand with presence, and make du'a for your daily character standards."
+          },
+          {
+            id: "s2",
+            title: "All 5 Salah Anchored on Schedule",
+            desc: "Treat prayer times as immovable executive appointments.",
+            philosophy: "A man who cannot master the discipline of five daily appointments with his Creator will inevitably be enslaved by the schedules of other men.",
+            scripts: [
+              '"Excuse me, I have a scheduled commitment at 1:15 PM; I will return in 20 minutes."'
+            ],
+            execution: "Block out prayer windows on your physical and digital calendars ahead of meetings."
+          },
+          {
+            id: "s3",
+            title: "1-Page Qur'an Tadabbur & Daily Adhkar",
+            desc: "Morning/Evening remembrances plus extracting 1 operating principle from Scripture.",
+            philosophy: "The Qur'an is not just recited; it is a leadership manual. Read 1 page with translation and determine one behavioral act based on it.",
+            scripts: [
+              'Extract 1 daily rule: e.g., "Speak words that are straightforward and clear" (33:70).'
+            ],
+            execution: "Complete morning adhkar immediately post-Subuh, evening adhkar after Asar."
+          }
+        ]
+      },
+      {
+        id: "wealth",
+        name: "4. Low-Friction Leverage & Wealth",
+        subtitle: "Asymmetric Output: Build Once, Distribute Daily",
+        accent: "border-brand-amberDark/40",
+        icon: "⚡",
+        habits: [
+          {
+            id: "w1",
+            title: "Capture 3 Content Hooks / Market Insights",
+            desc: "Log 3 sharp observations or frameworks into your digital Idea Bank.",
+            philosophy: "Wealth without exhausting effort requires asymmetric leverage: media, code, and content. Front-load thinking so production is zero-friction.",
+            scripts: [
+              'Log: "How leaders use the 24-hr buffer to eliminate manipulative peers."'
+            ],
+            execution: "Keep a notes widget on your phone/desktop. Whenever you observe friction or solve a problem, log it as an insight."
+          },
+          {
+            id: "w2",
+            title: "Weekend Batch System Preparation",
+            desc: "Organize scripts and digital assets so they publish on autopilot.",
+            philosophy: "Amateurs create content daily and burn out. Professionals batch 7 assets on Saturday morning in 90 minutes and let distribution software do the work.",
+            scripts: [
+              '"Draft 5 short scripts using my 3-idea bank notes."'
+            ],
+            execution: "Dedicate 15 minutes today to outline one repeatable template, Notion resource, or video script."
+          }
+        ]
+      },
+      {
+        id: "leadership",
+        name: "5. Strategic Leadership",
+        subtitle: "Mintzberg Conceptual Matrix: Calm Triage",
+        accent: "border-brand-charcoal/40",
+        icon: "🏛️",
+        habits: [
+          {
+            id: "l1",
+            title: "Speak Last & Synthesize (Interpersonal)",
+            desc: "Allow everyone in the room or chat to express their view before framing the final decision.",
+            philosophy: "The Prophet ﷺ listened so thoroughly to people that they thought he believed only their perspective. Tun Mahathir lets opponents exhaust their rhetoric before delivering the checkmate.",
+            scripts: [
+              '"I have listened to everyone\'s points. The two core realities are X and Y. Here is how we will proceed."'
+            ],
+            execution: "Take brief notes. Do not interrupt anyone. When silence falls, synthesize the best insights and set the directive."
+          },
+          {
+            id: "l2",
+            title: "Calm Triage & Single Next Move (Decisional)",
+            desc: "Under fire or unexpected bad news, pause, diagnose core cause, execute one clear move.",
+            philosophy: "Panic is contagion; calmness is authority. Decisional leaders do not solve 10 problems simultaneously; they identify the lead domino.",
+            scripts: [
+              '"Nothing is ruined. What is our single next move right now?"',
+              '"We do not speculate. We execute this specific adjustment first."'
+            ],
+            execution: "Take one deep breath through your nose. Write down the problem in 10 words. Pick the simplest direct action."
+          }
+        ]
+      }
+    ];
+
+    const QUOTES = [
+      { text: "The most beloved of deeds to Allah are those that are most consistent, even if they are small.", author: "Prophet Muhammad ﷺ" },
+      { text: "Discipline is the bridge between goals and accomplishment. Without discipline, talent and vision are useless.", author: "Tun Dr. Mahathir Mohamad" },
+      { text: "Beware of the discernment (firasah) of the believer, for he sees with the light of Allah.", author: "Prophet Muhammad ﷺ" },
+      { text: "To lead, you must know how to govern your own emotions before you attempt to govern the thoughts of others.", author: "Tun Dr. Mahathir Mohamad" },
+      { text: "Richness is not having many possessions, but richness is being content with oneself.", author: "Prophet Muhammad ﷺ" },
+      { text: "When you stand firm on principles, you will face critics. Smile, hold your ground, and continue the work.", author: "Tun Dr. Mahathir Mohamad" }
+    ];
+
+    /**
+     * STATE MANAGEMENT WITH LOCALSTORAGE
+     */
+    let currentDateKey = getTodayDateKey();
+    let quoteIndex = 0;
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getStorageData(key, defaultVal) {
+      try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : defaultVal;
+      } catch (e) {
+        return defaultVal;
+      }
+    }
+
+    function setStorageData(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error("Storage error:", e);
+      }
+    }
+
+    // Storage accessors
+    function getDailyLog(dateKey) {
+      const allLogs = getStorageData('transform_daily_logs', {});
+      return allLogs[dateKey] || { habits: {}, audit: { boundaries: '', leadership: '', priority: '' } };
+    }
+
+    function saveDailyHabitState(dateKey, habitId, isChecked) {
+      const allLogs = getStorageData('transform_daily_logs', {});
+      if (!allLogs[dateKey]) {
+        allLogs[dateKey] = { habits: {}, audit: { boundaries: '', leadership: '', priority: '' } };
+      }
+      allLogs[dateKey].habits[habitId] = isChecked;
+      setStorageData('transform_daily_logs', allLogs);
+      updateStreak();
+      updateScoreUI();
+      renderHeatmap();
+    }
+
+    function saveDebriefState(dateKey, auditData) {
+      const allLogs = getStorageData('transform_daily_logs', {});
+      if (!allLogs[dateKey]) {
+        allLogs[dateKey] = { habits: {}, audit: {} };
+      }
+      allLogs[dateKey].audit = auditData;
+      setStorageData('transform_daily_logs', allLogs);
+      showToast("Evening Audit Saved");
+    }
+
+    function getIdeas() {
+      return getStorageData('transform_ideas_bank', [
+        {
+          id: '1',
+          title: 'The 24-Hour Buffer Rule',
+          category: 'Short-form Hook',
+          notes: 'Never say yes immediately. How high-value leaders deflect favors without apologizing.',
+          date: '2026-03-01'
+        },
+        {
+          id: '2',
+          title: 'Executive Meeting Silence Checklist',
+          category: 'Digital Template',
+          notes: '3-point checklist to speak last, synthesize, and issue the single next step.',
+          date: '2026-03-02'
+        }
+      ]);
+    }
+
+    function saveIdeas(ideas) {
+      setStorageData('transform_ideas_bank', ideas);
+      renderIdeas();
+    }
+
+    /**
+     * UI RENDERING: CHECKLIST & PILLARS
+     */
+    function renderChecklist() {
+      const container = document.getElementById('pillarsContainer');
+      container.innerHTML = '';
+      const dailyLog = getDailyLog(currentDateKey);
+
+      PILLARS_CONFIG.forEach(pillar => {
+        const pillarCard = document.createElement('div');
+        pillarCard.className = `bg-white rounded-2xl p-5 border ${pillar.accent} shadow-xs flex flex-col justify-between transition-all`;
+
+        let habitsHTML = '';
+        pillar.habits.forEach(h => {
+          const isChecked = !!(dailyLog.habits && dailyLog.habits[h.id]);
+          habitsHTML += `
+            <div class="habit-item flex items-start gap-3 p-3 rounded-xl hover:bg-brand-card transition border border-transparent hover:border-brand-border">
+              <input type="checkbox" id="chk_${h.id}" data-id="${h.id}" class="custom-checkbox mt-1 w-4 h-4 rounded text-brand-amber border-brand-border focus:ring-brand-amber cursor-pointer" ${isChecked ? 'checked' : ''}>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <label for="chk_${h.id}" class="text-xs font-bold text-brand-charcoal cursor-pointer select-none ${isChecked ? 'line-through text-brand-muted' : ''}">
+                    ${h.title}
+                  </label>
+                  <button class="open-script-btn text-[10px] text-brand-amberDark font-semibold hover:underline flex items-center gap-1" data-habit-id="${h.id}" data-pillar-name="${pillar.name}">
+                    Rationale
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </button>
+                </div>
+                <p class="text-[11px] text-brand-muted mt-0.5">${h.desc}</p>
+              </div>
+            </div>
+          `;
+        });
+
+        pillarCard.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3 border-b border-brand-border pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${pillar.icon}</span>
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-brand-charcoal">${pillar.name}</h3>
+                  <span class="text-[10px] text-brand-muted block font-medium">${pillar.subtitle}</span>
+                </div>
+              </div>
+              <span class="text-[10px] bg-brand-card px-2 py-0.5 rounded font-mono font-semibold text-brand-muted border border-brand-border">
+                ${pillar.habits.length} Micro-Rules
+              </span>
+            </div>
+            <div class="space-y-1">
+              ${habitsHTML}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(pillarCard);
+      });
+
+      // Bind checkbox changes
+      container.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const habitId = e.target.getAttribute('data-id');
+          saveDailyHabitState(currentDateKey, habitId, e.target.checked);
+          renderChecklist();
+          showToast(e.target.checked ? "Standard completed" : "Standard unchecked");
+        });
+      });
+
+      // Bind script modal openers
+      container.querySelectorAll('.open-script-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const habitId = btn.getAttribute('data-habit-id');
+          const pillarName = btn.getAttribute('data-pillar-name');
+          openHabitModal(habitId, pillarName);
+        });
+      });
+    }
+
+    /**
+     * MODAL LOGIC FOR VERBAL SCRIPTS & CADENCE
+     */
+    function openHabitModal(habitId, pillarName) {
+      let foundHabit = null;
+      PILLARS_CONFIG.forEach(p => {
+        p.habits.forEach(h => {
+          if (h.id === habitId) foundHabit = h;
+        });
+      });
+
+      if (!foundHabit) return;
+
+      document.getElementById('modalPillarTag').innerText = pillarName;
+      document.getElementById('modalHabitTitle').innerText = foundHabit.title;
+      document.getElementById('modalHabitSub').innerText = foundHabit.desc;
+      document.getElementById('modalPhilosophy').innerText = foundHabit.philosophy;
+      document.getElementById('modalExecution').innerText = foundHabit.execution;
+
+      const scriptsContainer = document.getElementById('modalScripts');
+      scriptsContainer.innerHTML = '';
+      foundHabit.scripts.forEach(script => {
+        const p = document.createElement('div');
+        p.className = 'p-2 rounded bg-white/70 border border-brand-amber/30 text-brand-charcoal';
+        p.innerText = script;
+        scriptsContainer.appendChild(p);
+      });
+
+      document.getElementById('scriptModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('scriptModal').classList.add('hidden');
+    }
+
+    /**
+     * SCORE, STREAK & STATS
+     */
+    function updateScoreUI() {
+      const dailyLog = getDailyLog(currentDateKey);
+      const habitsState = dailyLog.habits || {};
+      
+      let totalHabits = 0;
+      let completedCount = 0;
+
+      PILLARS_CONFIG.forEach(p => {
+        p.habits.forEach(h => {
+          totalHabits++;
+          if (habitsState[h.id]) completedCount++;
+        });
+      });
+
+      const percentage = totalHabits > 0 ? Math.round((completedCount / totalHabits) * 100) : 0;
+
+      document.getElementById('scoreBadge').innerText = `${percentage}%`;
+      document.getElementById('scorePercentText').innerText = `${percentage}%`;
+      document.getElementById('completedHabitsRatio').innerText = `${completedCount} of ${totalHabits} Micro-Habits`;
+      document.getElementById('progressBar').style.width = `${percentage}%`;
+
+      const evalMsg = document.getElementById('evaluationMessage');
+      if (percentage === 100) {
+        evalMsg.innerText = "Mastery achieved today. Unyielding discipline maintained.";
+        evalMsg.className = "text-xs text-brand-amber font-semibold";
+      } else if (percentage >= 70) {
+        evalMsg.innerText = "Strong execution. Finish remaining pillars before sleep.";
+        evalMsg.className = "text-xs text-zinc-300";
+      } else if (percentage >= 30) {
+        evalMsg.innerText = "Progress underway. Secure your boundaries & night prayer.";
+        evalMsg.className = "text-xs text-zinc-400";
+      } else {
+        evalMsg.innerText = "Begin with the spiritual anchors and 24-hr buffer.";
+        evalMsg.className = "text-xs text-zinc-400";
+      }
+    }
+
+    function updateStreak() {
+      const allLogs = getStorageData('transform_daily_logs', {});
+      const dates = Object.keys(allLogs).sort().reverse();
+      
+      let streak = 0;
+      const today = new Date();
+      
+      for (let i = 0; i < 365; i++) {
+        const checkD = new Date(today);
+        checkD.setDate(today.getDate() - i);
+        const dateStr = `${checkD.getFullYear()}-${String(checkD.getMonth() + 1).padStart(2, '0')}-${String(checkD.getDate()).padStart(2, '0')}`;
+        
+        const log = allLogs[dateStr];
+        if (log && log.habits) {
+          const completedCount = Object.values(log.habits).filter(Boolean).length;
+          // Consider 5 or more micro-habits as a valid day for streak
+          if (completedCount >= 5) {
+            streak++;
+          } else {
+            // If it's today and not yet finished, don't break immediately
+            if (i === 0) continue;
+            break;
+          }
+        } else {
+          if (i === 0) continue;
+          break;
+        }
+      }
+
+      document.getElementById('streakCount').innerText = `${streak} ${streak === 1 ? 'Day' : 'Days'}`;
+    }
+
+    /**
+     * IDEA & HOOK BANK (PILLAR 4)
+     */
+    function renderIdeas() {
+      const container = document.getElementById('ideasListContainer');
+      const ideas = getIdeas();
+      document.getElementById('totalIdeasCount').innerText = ideas.length;
+
+      if (ideas.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-brand-muted text-xs border border-dashed border-brand-border rounded-xl">
+            No ideas captured yet. Log your first hook above to start building leverage.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      ideas.slice().reverse().forEach(idea => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 bg-brand-card rounded-xl border border-brand-border flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white text-brand-charcoal border border-brand-border">${idea.category}</span>
+              <span class="text-[10px] text-brand-muted">${idea.date || ''}</span>
+            </div>
+            <h4 class="text-xs font-bold text-brand-charcoal">${escapeHtml(idea.title)}</h4>
+            ${idea.notes ? `<p class="text-[11px] text-brand-muted mt-1 leading-relaxed">${escapeHtml(idea.notes)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1">
+            <button class="copy-idea-btn text-brand-muted hover:text-brand-charcoal p-1 rounded" title="Copy to clipboard" data-text="${escapeHtml(idea.title + ': ' + (idea.notes || ''))}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+            <button class="delete-idea-btn text-brand-muted hover:text-rose-600 p-1 rounded" title="Delete entry" data-id="${idea.id}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Bind events
+      container.querySelectorAll('.copy-idea-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-text');
+          copyToClipboard(text);
+          showToast("Copied to clipboard");
+        });
+      });
+
+      container.querySelectorAll('.delete-idea-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const updated = getIdeas().filter(item => item.id !== id);
+          saveIdeas(updated);
+          showToast("Entry removed");
+        });
+      });
+    }
+
+    function addIdea() {
+      const titleInput = document.getElementById('ideaInputTitle');
+      const notesInput = document.getElementById('ideaInputNotes');
+      const catInput = document.getElementById('ideaCategory');
+
+      const title = titleInput.value.trim();
+      const notes = notesInput.value.trim();
+      const category = catInput.value;
+
+      if (!title) {
+        showToast("Please enter an insight or hook title");
+        return;
+      }
+
+      const newIdea = {
+        id: Date.now().toString(),
+        title,
+        notes,
+        category,
+        date: currentDateKey
+      };
+
+      const ideas = getIdeas();
+      ideas.push(newIdea);
+      saveIdeas(ideas);
+
+      titleInput.value = '';
+      notesInput.value = '';
+      showToast("Idea secured in bank");
+    }
+
+    /**
+     * EVENING DEBRIEF / AUDIT
+     */
+    function loadDebriefData() {
+      const log = getDailyLog(currentDateKey);
+      const audit = log.audit || {};
+      document.getElementById('auditBoundaries').value = audit.boundaries || '';
+      document.getElementById('auditLeadership').value = audit.leadership || '';
+      document.getElementById('auditPriority').value = audit.priority || '';
+    }
+
+    function saveDebriefFromForm(e) {
+      if (e) e.preventDefault();
+      const auditData = {
+        boundaries: document.getElementById('auditBoundaries').value.trim(),
+        leadership: document.getElementById('auditLeadership').value.trim(),
+        priority: document.getElementById('auditPriority').value.trim()
+      };
+      saveDebriefState(currentDateKey, auditData);
+    }
+
+    /**
+     * 30-DAY HEATMAP & STATS
+     */
+    function renderHeatmap() {
+      const container = document.getElementById('heatmapGrid');
+      container.innerHTML = '';
+      const allLogs = getStorageData('transform_daily_logs', {});
+
+      const totalPossibleHabits = 10;
+      const today = new Date();
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        
+        const log = allLogs[dKey] || { habits: {} };
+        const completed = Object.values(log.habits || {}).filter(Boolean).length;
+        const ratio = completed / totalPossibleHabits;
+
+        let bgClass = "bg-brand-card border border-brand-border";
+        if (completed > 0) {
+          if (ratio >= 0.9) bgClass = "bg-brand-charcoal text-white font-bold";
+          else if (ratio >= 0.7) bgClass = "bg-amber-600 text-white";
+          else if (ratio >= 0.4) bgClass = "bg-amber-400 text-brand-charcoal";
+          else bgClass = "bg-amber-200 text-brand-charcoal";
+        }
+
+        const isCurrent = dKey === currentDateKey;
+        const dayBox = document.createElement('button');
+        dayBox.className = `h-10 rounded-xl flex flex-col items-center justify-center text-[10px] transition-all hover:scale-105 ${bgClass} ${isCurrent ? 'ring-2 ring-brand-amber ring-offset-2' : ''}`;
+        dayBox.title = `${dKey}: ${completed}/${totalPossibleHabits} standards met`;
+        dayBox.innerHTML = `
+          <span class="font-semibold">${d.getDate()}</span>
+          <span class="text-[8px] opacity-75">${completed}h</span>
+        `;
+
+        dayBox.addEventListener('click', () => {
+          currentDateKey = dKey;
+          document.getElementById('datePicker').value = dKey;
+          syncAllViews();
+          showToast(`Viewing ledger: ${dKey}`);
+        });
+
+        container.appendChild(dayBox);
+      }
+
+      renderPillarSummaryStats(allLogs);
+    }
+
+    function renderPillarSummaryStats(allLogs) {
+      const summaryContainer = document.getElementById('pillarStatsSummary');
+      summaryContainer.innerHTML = '';
+
+      PILLARS_CONFIG.forEach(pillar => {
+        let pillarChecks = 0;
+        let pillarTotalOpportunities = 0;
+
+        Object.keys(allLogs).forEach(key => {
+          const log = allLogs[key];
+          if (log && log.habits) {
+            pillar.habits.forEach(h => {
+              pillarTotalOpportunities++;
+              if (log.habits[h.id]) pillarChecks++;
+            });
+          }
+        });
+
+        const rate = pillarTotalOpportunities > 0 ? Math.round((pillarChecks / pillarTotalOpportunities) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'p-3 bg-brand-card rounded-xl border border-brand-border';
+        card.innerHTML = `
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-sm">${pillar.icon}</span>
+            <span class="text-xs font-bold text-brand-charcoal truncate">${pillar.name.split('.')[1]}</span>
+          </div>
+          <div class="flex justify-between items-baseline">
+            <span class="text-lg font-bold text-brand-charcoal">${rate}%</span>
+            <span class="text-[10px] text-brand-muted">Adherence</span>
+          </div>
+          <div class="w-full h-1 bg-brand-border rounded-full overflow-hidden mt-1.5">
+            <div class="h-full bg-brand-amber" style="width: ${rate}%"></div>
+          </div>
+        `;
+        summaryContainer.appendChild(card);
+      });
+    }
+
+    /**
+     * UTILITIES & HELPERS
+     */
+    function syncAllViews() {
+      renderChecklist();
+      updateScoreUI();
+      loadDebriefData();
+      renderHeatmap();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = message;
+      toast.classList.remove('opacity-0', 'translate-y-20');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-20');
+      }, 2400);
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Fallback clipboard copy failed:', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(string) {
+      if (!string) return '';
+      return String(string)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * INITIALIZATION & EVENT LISTENERS
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set date picker
+      const datePicker = document.getElementById('datePicker');
+      datePicker.value = currentDateKey;
+
+      datePicker.addEventListener('change', (e) => {
+        currentDateKey = e.target.value;
+        syncAllViews();
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        const parts = currentDateKey.split('-');
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() - 1);
+        currentDateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        datePicker.value = currentDateKey;
+        syncAllViews();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const parts = currentDateKey.split('-');
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + 1);
+        currentDateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        datePicker.value = currentDateKey;
+        syncAllViews();
+      });
+
+      // Clear today's habits
+      document.getElementById('resetTodayBtn').addEventListener('click', () => {
+        const allLogs = getStorageData('transform_daily_logs', {});
+        if (allLogs[currentDateKey]) {
+          allLogs[currentDateKey].habits = {};
+          setStorageData('transform_daily_logs', allLogs);
+          syncAllViews();
+          showToast("Daily habits cleared");
+        }
+      });
+
+      // Tabs navigation
+      const tabs = document.querySelectorAll('.nav-tab');
+      const contents = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('border-brand-amber', 'text-brand-charcoal');
+            t.classList.add('border-transparent', 'text-brand-muted');
+          });
+          tab.classList.remove('border-transparent', 'text-brand-muted');
+          tab.classList.add('border-brand-amber', 'text-brand-charcoal');
+
+          const targetId = tab.getAttribute('data-tab');
+          contents.forEach(c => {
+            if (c.id === targetId) c.classList.remove('hidden');
+            else c.classList.add('hidden');
+          });
+        });
+      });
+
+      // Cycle Quotes
+      document.getElementById('cycleQuoteBtn').addEventListener('click', () => {
+        quoteIndex = (quoteIndex + 1) % QUOTES.length;
+        document.getElementById('quoteText').innerText = `"${QUOTES[quoteIndex].text}"`;
+        document.getElementById('quoteAuthor').innerText = QUOTES[quoteIndex].author;
+      });
+
+      // Modal close events
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('modalDoneBtn').addEventListener('click', closeModal);
+      document.getElementById('scriptModal').addEventListener('click', (e) => {
+        if (e.target.id === 'scriptModal') closeModal();
+      });
+
+      // Idea bank actions
+      document.getElementById('addIdeaBtn').addEventListener('click', addIdea);
+
+      // Debrief actions
+      document.getElementById('debriefForm').addEventListener('submit', saveDebriefFromForm);
+      ['auditBoundaries', 'auditLeadership', 'auditPriority'].forEach(id => {
+        document.getElementById(id).addEventListener('blur', () => saveDebriefFromForm());
+      });
+
+      // Expand all modal trigger
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        openHabitModal('m1', 'Moral Grounding');
+      });
+
+      // Initial renders
+      syncAllViews();
+      renderIdeas();
+      updateStreak();
+    });
+  </script>
+</body>
+</html>
